@@ -17,3 +17,22 @@ not reconstructed later.
 - **No ORM.** Raw SQL via `expo-sqlite`. See the project plan for the full
   rationale (SQLite over MMKV/AsyncStorage, `words`/`cards` split, etc.) —
   those decisions get repeated here in short form as each part is built.
+
+## Week 1 — plan revision (v2)
+
+- **Language pair is English ↔ Dutch, not Turkish ↔ Dutch.** Matches the
+  README/repo/CV language and most available source material (learndutch.org
+  etc. is English-first). `words.en` replaces `words.tr`.
+- **Added a matching-game practice screen.** 6 EN + 6 NL words, tap-to-match.
+  Deliberately writes nothing to `reviews` — matching measures *recognition*,
+  the flip card measures *recall*, and mixing the two signals would corrupt
+  the SRS scheduling. The screen says so explicitly.
+- **Added `words.emoji` (nullable).** Cheap visual anchor for concrete nouns;
+  abstract words (`belangrijk`) just leave it null and the card centers the text.
+- **No separate stats tab.** Streak + total live as two numbers on the Today
+  screen; a dedicated tab was cut for scope.
+- **No word-edit screen.** Add and delete only; editing was cut for scope
+  (the add form already demonstrates the CRUD/validation story).
+- **Timeline corrected: 6 weeks × 6h/week (36h), not 4 weeks × 40h.** The
+  original hour budget mistakenly counted the unrelated daily "derinlik
+  konusu" hour. Real capacity is Mon–Thu 20:00–21:00 + Sat 2h = 6h/week.
