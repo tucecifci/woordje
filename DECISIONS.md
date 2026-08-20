@@ -36,3 +36,42 @@ not reconstructed later.
 - **Timeline corrected: 6 weeks × 6h/week (36h), not 4 weeks × 40h.** The
   original hour budget mistakenly counted the unrelated daily "derinlik
   konusu" hour. Real capacity is Mon–Thu 20:00–21:00 + Sat 2h = 6h/week.
+
+## Week 1 — seed data sourcing
+
+- **The deck ships as embedded JSON; no runtime API call.** Considered fetching
+  words from a free API instead. Rejected on three grounds: it would break the
+  offline-first claim that is this app's whole architectural position; no single
+  free source returns the shape a card needs (Dutch word + English gloss +
+  de/het article + A1-level example sentence), so several would have to be
+  merged and cleaned anyway; and a portfolio repo outlives free API tiers — a
+  dead endpoint two years from now means a reviewer clones the repo and sees an
+  empty screen, where a JSON file just works.
+- **Word selection and ordering derive from the Leipzig Corpora Collection.**
+  Its Dutch frequency data is CC-BY, which is clean for a public repo (unlike
+  the shared Anki decks and the `© Bart de Pau` list, both of which were
+  rejected on licensing). Frequency decides which ~600 words make the cut and
+  in what order — the JSON's order *is* the curriculum, easiest first.
+- **Leipzig's example sentences are not used.** They are unfiltered news/web
+  text — authentic but far above A1 ("De hond van de burgemeester werd
+  aangereden op de A12"). Example sentences are authored for the deck instead.
+- **The distinction that matters: build time vs. runtime.** External sources
+  shape the deck while it is being produced; the app itself never touches the
+  network.
+
+## Week 1 — database layer
+
+- **Migrations are versioned with `PRAGMA user_version`.** The version lives
+  inside the database file, so no separate bookkeeping table is needed and it
+  survives reinstalls of the JS bundle. Each step is guarded by
+  `if (version === N)` and walks forward, so a user on v1 installing v3 runs
+  steps 2 and 3 in order without losing data.
+- **`PRAGMA foreign_keys = ON` is set on every connection open.** SQLite
+  defaults it to OFF, and it is per-connection rather than stored in the file —
+  so without this every `ON DELETE CASCADE` in the schema is silently a no-op.
+  A deleted word would leave its cards and reviews orphaned, and nothing would
+  error. Worth knowing that the pragma has to be re-applied, not just declared.
+- **One connection, opened once at the root layout** via `SQLiteProvider`, with
+  screens reaching it through `useSQLiteContext()`. Repositories that opened
+  their own connections would each need the pragmas re-applied and would
+  contend on writes.
